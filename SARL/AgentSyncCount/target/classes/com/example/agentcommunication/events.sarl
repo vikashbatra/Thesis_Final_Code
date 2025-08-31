@@ -1,0 +1,27 @@
+/** 
+ * 
+ */
+package com.example.agentcommunication
+
+event Ping {
+
+	val index : int
+
+	new (i : int) {
+		index = i
+	}
+
+}
+
+/** 
+ * @author <a href="http://www.ciad-lab.fr/stephane_galland">St&eacute;phane Galland</a>
+ */
+event Pong {
+
+	val index : int
+
+	new (i : int) {
+		index = i
+	}
+
+}

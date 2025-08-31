@@ -1,0 +1,86 @@
+/** 
+ * 
+ */
+package com.example.agentinteraction
+
+import io.sarl.api.core.Behaviors
+import io.sarl.api.core.DefaultContextInteractions
+import io.sarl.api.core.ExternalContextAccess
+import io.sarl.api.core.Initialize
+import io.sarl.api.core.Lifecycle
+import io.sarl.api.core.Logging
+import io.sarl.api.core.OpenEventSpace
+import io.sarl.api.core.OpenEventSpaceSpecification
+import io.sarl.api.core.ParticipantJoined
+import io.sarl.api.core.Schedules
+import java.util.UUID
+
+agent PingAgent {
+
+	uses DefaultContextInteractions, Schedules, Behaviors, Logging, ExternalContextAccess, Lifecycle
+
+	var comspace : OpenEventSpace
+	var MAX_ITERATION : Integer
+
+	var startTime : Long = 0L;
+
+	on Initialize {
+		startTime = System.currentTimeMillis()
+
+		comspace = defaultContext.getOrCreateSpaceWithSpec(typeof(OpenEventSpaceSpecification),
+			occurrence.parameters.get(0) as UUID)
+
+		comspace.registerStrongParticipant(asEventListener())
+
+		// Log indicating the start of the PingAgent
+        info("[ping] Ping agent started")
+
+        MAX_ITERATION = occurrence.parameters.get(1) as Integer
+	}
+
+	on ParticipantJoined [(!isFromMe) && (occurrence.spaceID == comspace.spaceID)] {
+
+		val task = task("waiting_for_partner")
+		task.every(1000) [
+            if (comspace.numberOfStrongParticipants > 1) {
+				// Removed log line
+				// info("[ping] Pong Agent detected.")
+                info("[ping] Sending Ping #1")
+                var evt = new Ping(1)
+                evt.source = comspace.getAddress(getID())
+
+				comspace.emit(evt)
+				task.cancel
+			}
+		]
+	}
+
+	on Pong [occurrence.index < MAX_ITERATION] {
+		info("[ping] Receiving Pong #" + occurrence.index)
+		info("[ping] Sending Ping #" + (occurrence.index + 1))
+        comspace.emit(new Ping(occurrence.index + 1))[it == occurrence.source]
+	}
+
+	on Pong [occurrence.index == MAX_ITERATION] {
+		info("[ping] Receiving last Pong #" + occurrence.index)
+		info("[ping] PingAgent dying")
+
+		// Calculate execution time
+		val executionTime = System.currentTimeMillis() - startTime
+
+		// Get memory usage
+		val runtime = Runtime.getRuntime()
+        val totalMemory = runtime.totalMemory() / (1024 * 1024) // Convert to MB
+		val freeMemory = runtime.freeMemory() / (1024 * 1024) // Convert to MB
+		val usedMemory = totalMemory - freeMemory
+
+		// Output the desired information
+        info("       Total execution time: " + executionTime + " ms")
+		info("       Memory Usage:")
+		info("         Total Memory: " + totalMemory + " MB")
+		info("         Free Memory: " + freeMemory + " MB")
+        info("         Used Memory: " + usedMemory + " MB")
+
+        killMe() 	// Terminate the agent after outputting information
+	}
+}

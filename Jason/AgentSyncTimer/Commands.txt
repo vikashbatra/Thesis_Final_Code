@@ -1,0 +1,4 @@
+Path: rohit@DESKTOP-HPQ7A9K:/mnt/d/MasterThesis/Project/FinalProjects/AgentSyncTimer$
+
+javac -cp lib/jason.jar -d classes src/BEnv.java
+java -cp lib/jason.jar:classes jason.infra.local.RunLocalMAS big.mas2j

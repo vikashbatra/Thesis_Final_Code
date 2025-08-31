@@ -1,0 +1,7 @@
+MAS big {
+    infrastructure: Local(pool)
+
+    agents:
+        ping;
+      pong;
+}

@@ -1,0 +1,97 @@
+import io.sarl.api.core.AgentKilled
+import io.sarl.api.core.AgentSpawned
+import io.sarl.api.core.ContextJoined
+import io.sarl.api.core.ContextLeft
+import io.sarl.api.core.Destroy
+import io.sarl.api.core.Initialize
+import io.sarl.api.core.Logging
+import io.sarl.api.core.MemberJoined
+import io.sarl.api.core.MemberLeft
+import io.sarl.api.core.ParticipantJoined
+import io.sarl.api.core.ParticipantLeft
+import io.sarl.api.core.SpaceCreated
+import io.sarl.api.core.SpaceDestroyed
+import io.sarl.api.core.Lifecycle
+import java.util.concurrent.ThreadLocalRandom
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.Executors
+import java.util.concurrent.ExecutorService
+import java.lang.management.ManagementFactory
+import java.lang.management.MemoryMXBean
+import java.lang.management.MemoryUsage
+
+agent MainAgent {
+	uses Logging, Lifecycle;
+
+	var startTime : long;
+	var endTime : long;
+
+	on Initialize {
+		info("MainAgent is starting.");
+
+		// Spawn agents in threads
+		val agent1Thread = new Thread [|
+			spawn(Agent1);
+		];
+
+		val agent2Thread = new Thread [|
+			spawn(Agent2);
+		];
+
+		val agent3Thread = new Thread [|
+			spawn(Agent3);
+		];
+
+		val agent4Thread = new Thread [|
+			spawn(Agent4);
+		];
+
+		val agent5Thread = new Thread [|
+			spawn(Agent5);
+		];
+
+		val agent6Thread = new Thread [|
+			spawn(Agent6);
+		];
+
+		val agent7Thread = new Thread [|
+			spawn(Agent7);
+		];
+
+		val agent8Thread = new Thread [|
+			spawn(Agent8);
+		];
+
+		val agent9Thread = new Thread [|
+			spawn(Agent9);
+		];
+
+		val agent10Thread = new Thread [|
+			spawn(Agent10);
+		];
+
+		agent1Thread.start();
+		agent2Thread.start();
+		agent3Thread.start();
+		agent4Thread.start();
+		agent5Thread.start();
+		agent6Thread.start();
+		agent7Thread.start();
+		agent8Thread.start();
+		agent9Thread.start();
+		agent10Thread.start();
+		// Wait for agent threads to finish
+		agent1Thread.join();
+		agent2Thread.join();
+		agent3Thread.join();
+		agent4Thread.join();
+		agent5Thread.join();
+		agent6Thread.join();
+		agent7Thread.join();
+		agent8Thread.join();
+		agent9Thread.join();
+		agent10Thread.join();
+
+        killMe();
+	}
+}

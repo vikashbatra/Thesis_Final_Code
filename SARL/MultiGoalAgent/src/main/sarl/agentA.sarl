@@ -1,0 +1,136 @@
+import io.sarl.api.core.AgentKilled
+import io.sarl.api.core.AgentSpawned
+import io.sarl.api.core.ContextJoined
+import io.sarl.api.core.ContextLeft
+import io.sarl.api.core.Destroy
+import io.sarl.api.core.Initialize
+import io.sarl.api.core.Logging
+import io.sarl.api.core.MemberJoined
+import io.sarl.api.core.MemberLeft
+import io.sarl.api.core.ParticipantJoined
+import io.sarl.api.core.ParticipantLeft
+import io.sarl.api.core.SpaceCreated
+import io.sarl.api.core.SpaceDestroyed
+import io.sarl.api.core.Schedules
+import io.sarl.api.core.DefaultContextInteractions
+import io.sarl.api.core.AgentTask
+import io.sarl.api.core.Behaviors
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.TimeUnit
+
+/** 
+ * 
+ */
+agent agentA {
+	uses DefaultContextInteractions, Logging
+
+	var scheduler : ScheduledExecutorService
+	var currentTaskId : int = 1
+	var startTime : Long = 0L
+	var totalTasks : int = 5
+	var completedTasks : int = 0 // Track the number of completed tasks
+
+	on Initialize {
+		info("[AgentA] AgentA started")
+		startTime = System.currentTimeMillis()
+		scheduler = Executors.newScheduledThreadPool(1)
+		startTask(currentTaskId)
+	}
+
+	def startTask(taskId : int) {
+		if (taskId == 1) {
+			info("[AgentA] Task 1 - Even Numbers till 100")
+			executeTask([|printEvenNumbers(2, 100)], 100)
+		} else if (taskId == 2) {
+			info("[AgentA] Task 2 - Multiplication of 2 table")
+			executeTask([|printTable(2, 1, 200)], 200)
+		} else if (taskId == 3) {
+			info("[AgentA] Task 3 - Print Numbers till 300")
+			executeTask([|printNumbers(1, 300)], 300)
+		} else if (taskId == 4) {
+			info("[AgentA] Task 4 - Multiplication of 4 table")
+			executeTask([|printTable(4, 1, 100)], 100)
+		} else if (taskId == 5) {
+			info("[AgentA] Task 5 - Arithmetic Operations up to 500")
+			executeTask([|arithmeticOperations(1)], 500)
+		} else {
+			finalizeExecution()
+		}
+	}
+
+	def executeTask(task : Runnable, durationInSeconds : int) {
+		scheduler.schedule(task, 0, TimeUnit.SECONDS)
+		scheduler.schedule([|onTaskCompleted()], durationInSeconds + 1, TimeUnit.SECONDS)
+	}
+
+	def onTaskCompleted() {
+		completedTasks = completedTasks + 1
+		if (completedTasks < totalTasks) {
+			currentTaskId = currentTaskId + 1
+			startTask(currentTaskId)
+		} else {
+			finalizeExecution()
+		}
+	}
+
+	def finalizeExecution() {
+		// Calculate execution time
+		val executionTime = System.currentTimeMillis() - startTime
+
+		// Get memory usage
+		val runtime = Runtime.getRuntime()
+		val totalMemory = runtime.totalMemory() / (1024 * 1024) // Convert to MB
+		val freeMemory = runtime.freeMemory() / (1024 * 1024) // Convert to MB
+		val usedMemory = totalMemory - freeMemory
+
+		// Output the desired information
+		info("[AgentA] Goal count: " + totalTasks) // Print the goal count
+		info("Total execution time: " + executionTime + " ms")
+		info("Memory Usage:")
+		info("  Total Memory: " + totalMemory + " MB")
+        info("  Free Memory: " + freeMemory + " MB")
+		info("  Used Memory: " + usedMemory + " MB")
+
+        scheduler.shutdown()
+	}
+
+	def printEvenNumbers(current : int, limit : int) {
+		if (current <= limit) {
+			info("[AgentA] " + current.toString())
+			scheduler.schedule([|printEvenNumbers(current + 2, limit)], 1000, TimeUnit.MILLISECONDS)
+		}
+	}
+
+	def printTable(m : int, n : int, limit : int) {
+		if (n <= limit) {
+			info("[AgentA] " + m + " x " + n + " = " + (m * n))
+			scheduler.schedule([|printTable(m, n + 1, limit)], 1000, TimeUnit.MILLISECONDS)
+		}
+	}
+
+	def printNumbers(current : int, limit : int) {
+		if (current <= limit) {
+			info("[AgentA] " + current.toString())
+			scheduler.schedule([|printNumbers(current + 1, limit)], 1000, TimeUnit.MILLISECONDS)
+		}
+	}
+
+	def arithmeticOperations(n : int) {
+		if (n <= 50) {
+			val addition = n + n
+			val multiplication = n * n
+			val subtraction = n - n
+			val division = if(n != 0) (n / n).toString else "undefined"
+			info("[AgentA] For " + n + ": Addition=" + addition + ", Multiplication=" + multiplication +
+					", Subtraction=" + subtraction + ", Division=" + division)
+			scheduler.schedule([|arithmeticOperations(n + 1)], 1000, TimeUnit.MILLISECONDS)
+		}
+	}
+
+	on Destroy {
+		info("[AgentA] Stopping MAS")
+		scheduler.shutdown()
+	}
+}

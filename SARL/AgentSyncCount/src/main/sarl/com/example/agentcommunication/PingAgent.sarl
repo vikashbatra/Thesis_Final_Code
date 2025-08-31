@@ -1,0 +1,54 @@
+/** 
+ * 
+ */
+package com.example.agentcommunication
+
+import io.sarl.api.core.DefaultContextInteractions;
+import io.sarl.api.core.Initialize;
+import io.sarl.api.core.Destroy;
+import io.sarl.api.core.Schedules;
+import java.util.concurrent.atomic.AtomicInteger;
+import io.sarl.api.core.Logging;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import io.sarl.api.core.Lifecycle;
+import java.util.UUID;
+
+agent PingAgent {
+	uses DefaultContextInteractions, Schedules, Logging, Lifecycle
+
+	// Start time for tracking duration
+	var startTime : Long = 0L
+
+	on Pong {
+		info("[ping] Receiving Pong #" + occurrence.index)
+		info("[ping] Sending Ping #" + (occurrence.index + 1))
+		emit(new Ping(occurrence.index + 1))[it == occurrence.source]
+	}
+
+	on Initialize {
+		info("[ping] Ping agent started")
+		val taskVar = task("waiting_for_partner")
+
+		taskVar.every(1000) [
+			if (defaultSpace.numberOfStrongParticipants > 1) {
+				info("[ping] Sending Ping #1")
+				emit(new Ping(1))
+				taskVar.cancel
+			}
+		]
+
+		// Set the start time using System.currentTimeMillis()
+		startTime = System.currentTimeMillis()
+
+		// Schedule termination check
+		val terminationTime = startTime + 1800000 // 1800000  milliseconds = 30 minutes
+		every(1000) [
+			val currentTime = System.currentTimeMillis()
+			if (currentTime >= terminationTime) {
+				info("[ping] Terminating after 30 minutes.")
+				killMe
+			}
+		]
+	}
+}

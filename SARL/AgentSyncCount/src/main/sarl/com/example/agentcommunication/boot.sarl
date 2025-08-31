@@ -1,0 +1,22 @@
+/** 
+ * 
+ */
+package com.example.agentcommunication
+
+import io.sarl.api.core.Initialize
+import io.sarl.api.core.Lifecycle
+
+/** 
+ * @author <a href="http://www.ciad-lab.fr/stephane_galland">St&eacute;phane Galland</a>
+ */
+agent BootAgent {
+
+	uses Lifecycle
+
+	on Initialize {
+		spawn(PongAgent)
+		spawn(PingAgent)
+		killMe
+	}
+
+}
